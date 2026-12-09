@@ -26,21 +26,12 @@ public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
 
-    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input) =>
-        input.File is not null && input.FileSource is not null;
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
 
     Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, CancellationToken cancellationToken) =>
-        Task.FromResult(MetadataGatheringResult.Success(SourceId, null, NoFacts));
-
-    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
-        IDictionary<string, string> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
-    {
-        var data = await ExtractAsync(input.File!, input.FileSource!, input.Progress, cancellationToken).ConfigureAwait(false);
-        return new MetadataGatheringResult(SourceId, null, true, NoFacts, null) { Extraction = data };
-    }
-
-    private static readonly IReadOnlyDictionary<string, string> NoFacts = new Dictionary<string, string>();
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
 
     private const int MaxContentTypeBytes = 4096;
 
@@ -59,18 +50,18 @@ public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
     public MediaDescriptor Descriptor =>
         new(OpenOfficeSchema.Extensions, OpenOfficeSchema.ContentTypes, OpenOfficeSchema.Metadata);
 
-    public async Task<MediaExtractionResult> ExtractAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
         try
         {
             var data = await OpenOfficeSourceReader
-                .ReadAllAsync(item, source, options.MaxSourceBytes, cancellationToken)
+                .ReadAllAsync(input, properties, options.MaxSourceBytes, cancellationToken)
                 .ConfigureAwait(false);
-            progress?.Report(new MediaProgress(0.3));
+            input.Progress?.Report(new MediaProgress(0.3));
 
             using var package = OpenOfficePackage.Open(data, options);
             cancellationToken.ThrowIfCancellationRequested();
@@ -78,14 +69,14 @@ public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
             var contentType = package.TryReadContentType(MaxContentTypeBytes);
             var encrypted = package.DeclaresEncryption(options.MaxMetadataBytes);
             var metadataBytes = package.TryReadMetadata(options.MaxMetadataBytes);
-            progress?.Report(new MediaProgress(0.6));
+            input.Progress?.Report(new MediaProgress(0.6));
 
             var metadata = ReadMetadata(metadataBytes, encrypted, cancellationToken);
-            progress?.Report(new MediaProgress(0.9));
+            input.Progress?.Report(new MediaProgress(0.9));
 
-            var values = BuildValues(item, contentType, encrypted, metadata);
-            progress?.Report(new MediaProgress(1));
-            return new MediaExtractionResult(values);
+            WriteProperties(properties, input.FileExtension, contentType, encrypted, metadata);
+            input.Progress?.Report(new MediaProgress(1));
+            return MetadataGatheringResult.Success(SourceId);
         }
         catch (Exception exception) when (exception is OpenOfficeDecodeException
                                               or OpenOfficeAuthenticationRequiredException
@@ -130,35 +121,33 @@ public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
         }
     }
 
-    private static List<MediaMetadataValue> BuildValues(
-        MediaItem item,
+    private static void WriteProperties(
+        IDictionary<string, object> properties,
+        string? extension,
         string? contentType,
         bool encrypted,
         OpenOfficeMetadata? metadata)
     {
-        var values = new List<MediaMetadataValue>();
-
-        AddText(values, OpenOfficeSchema.Container,
-            OpenOfficeDocumentTypes.ResolveContainer(contentType, item.Extension));
-        AddText(values, OpenOfficeSchema.DocumentType,
-            OpenOfficeDocumentTypes.ResolveDocumentType(contentType, item.Extension));
-        AddText(values, OpenOfficeSchema.FormatVersion, metadata?.FormatVersion);
-        values.Add(new MediaMetadataValue(OpenOfficeSchema.IsEncrypted, MediaMetadataType.Boolean,
-            Boolean: encrypted));
+        AddText(properties, OpenOfficeSchema.Container,
+            OpenOfficeDocumentTypes.ResolveContainer(contentType, extension is null ? null : "." + extension));
+        AddText(properties, OpenOfficeSchema.DocumentType,
+            OpenOfficeDocumentTypes.ResolveDocumentType(contentType, extension is null ? null : "." + extension));
+        AddText(properties, OpenOfficeSchema.FormatVersion, metadata?.FormatVersion);
+        properties[OpenOfficeSchema.IsEncrypted] = encrypted;
 
         if (metadata is not null)
         {
-            values.AddRange(metadata.Values);
+            foreach (var (key, value) in metadata.Values)
+                properties[key] = value;
         }
 
-        return values;
     }
 
-    private static void AddText(List<MediaMetadataValue> values, string key, string? text)
+    private static void AddText(IDictionary<string, object> properties, string key, string? text)
     {
         if (!string.IsNullOrWhiteSpace(text))
         {
-            values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: text.Trim()));
+            properties[key] = text.Trim();
         }
     }
 }

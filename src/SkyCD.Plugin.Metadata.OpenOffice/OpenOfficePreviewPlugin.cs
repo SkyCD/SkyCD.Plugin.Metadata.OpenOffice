@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
 using SkyCD.SDK.Capabilities.Media;
@@ -16,8 +17,20 @@ namespace SkyCD.Plugin.Metadata.OpenOffice;
 /// unreadable source all return an empty artifact list, which the host records as an explicit "no preview",
 /// so the metadata capability's result is never put at risk by the preview.
 /// </remarks>
-public sealed class OpenOfficePreviewPlugin : IMediaPreviewCapability
+public sealed class OpenOfficePreviewPlugin : IMetadataGatherer
 {
+    public string SourceId => Descriptor.Schema.Id;
+    public string DisplayName => "OpenOffice Preview";
+    public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
+    public MediaDescriptor FileDescriptor => Descriptor;
+
+    public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
+        IDictionary<string, object> properties) => input.FileName is not null;
+
+    Task<MetadataGatheringResult> IMetadataGatherer.GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, CancellationToken cancellationToken) =>
+        Task.FromResult(MetadataGatheringResult.Skip(SourceId));
+
     private readonly OpenOfficePluginOptions options;
 
     public OpenOfficePreviewPlugin()
@@ -33,27 +46,27 @@ public sealed class OpenOfficePreviewPlugin : IMediaPreviewCapability
     public MediaDescriptor Descriptor =>
         new(OpenOfficeSchema.Extensions, OpenOfficeSchema.ContentTypes, OpenOfficeSchema.Preview);
 
-    public async Task<MediaPreviewResult> GeneratePreviewAsync(
-        MediaItem item,
-        IMediaSource source,
-        IProgress<MediaProgress>? progress,
-        CancellationToken cancellationToken)
+    public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
+        IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
     {
+        if (!IsSupported(target, input, properties))
+            return MetadataGatheringResult.Skip(SourceId);
+
         byte[] data;
         try
         {
             data = await OpenOfficeSourceReader
-                .ReadAllAsync(item, source, options.MaxSourceBytes, cancellationToken)
+                .ReadAllAsync(input, properties, options.MaxSourceBytes, cancellationToken)
                 .ConfigureAwait(false);
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
             // A source that cannot be read costs the preview, never the metadata the other capability publishes.
-            return new MediaPreviewResult([]);
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
         cancellationToken.ThrowIfCancellationRequested();
-        progress?.Report(new MediaProgress(0.5));
+        input.Progress?.Report(new MediaProgress(0.5));
 
         OpenOfficeThumbnail? thumbnail;
         try
@@ -62,13 +75,15 @@ public sealed class OpenOfficePreviewPlugin : IMediaPreviewCapability
         }
         catch (Exception) when (!cancellationToken.IsCancellationRequested)
         {
-            return new MediaPreviewResult([]);
+            return MetadataGatheringResult.Skip(SourceId);
         }
 
-        progress?.Report(new MediaProgress(1));
+        input.Progress?.Report(new MediaProgress(1));
 
-        return thumbnail is null
-            ? new MediaPreviewResult([])
-            : new MediaPreviewResult([new MediaPreviewArtifact(thumbnail.ContentType, thumbnail.Data)]);
+        if (thumbnail is null)
+            return MetadataGatheringResult.Skip(SourceId);
+
+        properties[MetadataPropertyNames.Preview] = new MediaPreviewArtifact(thumbnail.ContentType, thumbnail.Data);
+        return MetadataGatheringResult.Success(SourceId);
     }
 }

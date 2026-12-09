@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System;
 using System.Threading;
 using System.Threading.Tasks;
@@ -20,9 +21,8 @@ public class OpenOfficePreviewPluginTests
         Assert.Equal(metadata.ContentTypes, descriptor.ContentTypes);
         Assert.Equal(OpenOfficeSchema.PreviewSchemaId, descriptor.Schema.Id);
         Assert.Equal(1, descriptor.Schema.Version);
-        Assert.Empty(descriptor.Schema.Fields);
+        Assert.Equal(MetadataPropertyNames.Preview, Assert.Single(descriptor.Schema.Fields).Key);
         Assert.False(descriptor.IsOptIn);
-        Assert.False(descriptor.IndexTimePreview);
     }
 
     [Fact]
@@ -32,7 +32,7 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document);
 
-        var artifact = Assert.Single(preview.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(preview);
         Assert.Equal("image/png", artifact.ContentType);
         Assert.Equal(0x89, artifact.Data.Span[0]);
         Assert.Equal((byte)'P', artifact.Data.Span[1]);
@@ -44,9 +44,9 @@ public class OpenOfficePreviewPluginTests
     {
         var document = OpenOfficeFixtures.LegacyDocumentWithThumbnail();
 
-        var preview = await PreviewAsync(document, item: new MediaItem(".sxw", null, document.Length));
+        var preview = await PreviewAsync(document, extension: ".sxw");
 
-        var artifact = Assert.Single(preview.Artifacts);
+        var artifact = Assert.IsType<MediaPreviewArtifact>(preview);
         Assert.Equal("image/png", artifact.ContentType);
     }
 
@@ -55,7 +55,7 @@ public class OpenOfficePreviewPluginTests
     {
         var preview = await PreviewAsync(OpenOfficeFixtures.OdfDocumentWithCasedThumbnail());
 
-        Assert.Single(preview.Artifacts);
+        Assert.IsType<MediaPreviewArtifact>(preview);
     }
 
     [Fact]
@@ -65,7 +65,7 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document);
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -73,9 +73,9 @@ public class OpenOfficePreviewPluginTests
     {
         var document = OpenOfficeFixtures.LegacyDocument();
 
-        var preview = await PreviewAsync(document, item: new MediaItem(".sxw", null, document.Length));
+        var preview = await PreviewAsync(document, extension: ".sxw");
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -86,7 +86,7 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document);
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -97,7 +97,7 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document);
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -109,7 +109,7 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document);
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -120,7 +120,7 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document, new OpenOfficePluginOptions(maxPreviewBytes: thumbnail.Length - 1));
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -129,7 +129,7 @@ public class OpenOfficePreviewPluginTests
         var preview = await PreviewAsync(OpenOfficeFixtures.OdfDocumentWithThumbnail(),
             new OpenOfficePluginOptions(maxPreviewDimension: 32));
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -139,7 +139,7 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document);
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -147,7 +147,7 @@ public class OpenOfficePreviewPluginTests
     {
         var preview = await PreviewAsync(OpenOfficeFixtures.OdfDocumentWithEncryptedThumbnail());
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -155,7 +155,7 @@ public class OpenOfficePreviewPluginTests
     {
         var preview = await PreviewAsync(OpenOfficeFixtures.NotAZip());
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -165,7 +165,7 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document);
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
@@ -173,20 +173,19 @@ public class OpenOfficePreviewPluginTests
     {
         var preview = await PreviewAsync([]);
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
     }
 
     [Fact]
     public async Task OversizedSource_PublishesNoArtifactsBeforeAnyByteIsRead()
     {
         var document = OpenOfficeFixtures.OdfDocumentWithThumbnail();
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
         var plugin = new OpenOfficePreviewPlugin(new OpenOfficePluginOptions(maxSourceBytes: document.Length - 1));
 
-        var preview = await plugin.GeneratePreviewAsync(
-            new MediaItem(".odt", null, document.Length), source, null, CancellationToken.None);
+        var preview = await OpenOfficeMetadataPluginTests.GetPreviewAsync(plugin, ".odt", null, source, null, CancellationToken.None);
 
-        Assert.Empty(preview.Artifacts);
+        Assert.Null(preview);
         Assert.Equal(0, source.ChargedBytes);
         Assert.Equal(0, source.ReadCount);
     }
@@ -195,12 +194,11 @@ public class OpenOfficePreviewPluginTests
     public async Task CancelledToken_ThrowsInsteadOfReturningAnEmptyResult()
     {
         var document = OpenOfficeFixtures.OdfDocumentWithThumbnail();
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
         using var cancelled = new CancellationTokenSource();
         await cancelled.CancelAsync();
 
-        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => new OpenOfficePreviewPlugin()
-            .GeneratePreviewAsync(new MediaItem(".odt", null, document.Length), source, null, cancelled.Token));
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => OpenOfficeMetadataPluginTests.GetPreviewAsync(new OpenOfficePreviewPlugin(), ".odt", null, source, null, cancelled.Token));
 
         Assert.Equal(0, source.ChargedBytes);
     }
@@ -209,11 +207,10 @@ public class OpenOfficePreviewPluginTests
     public async Task ReadingChargesTheSourceOnceAndPublishesBoundedProgress()
     {
         var document = OpenOfficeFixtures.OdfDocumentWithThumbnail();
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
         var reports = new CollectingProgress();
 
-        await new OpenOfficePreviewPlugin().GeneratePreviewAsync(
-            new MediaItem(".odt", null, document.Length), source, reports, CancellationToken.None);
+        await OpenOfficeMetadataPluginTests.GetPreviewAsync(new OpenOfficePreviewPlugin(), ".odt", null, source, reports, CancellationToken.None);
 
         Assert.Equal(document.Length, source.ChargedBytes);
         Assert.Equal(1, source.ReadCount);
@@ -222,13 +219,9 @@ public class OpenOfficePreviewPluginTests
         Assert.Equal(1, reports.Values[1]);
     }
 
-    private static Task<MediaPreviewResult> PreviewAsync(byte[] document, OpenOfficePluginOptions? options = null,
-        MediaItem? item = null) =>
-        new OpenOfficePreviewPlugin(options ?? OpenOfficePluginOptions.Default).GeneratePreviewAsync(
-            item ?? new MediaItem(".odt", null, document.Length),
-            new ByteArrayMediaSource(document),
-            progress: null,
-            CancellationToken.None);
+    private static Task<MediaPreviewArtifact?> PreviewAsync(byte[] document, OpenOfficePluginOptions? options = null,
+        string extension = ".odt") =>
+        OpenOfficeMetadataPluginTests.GetPreviewAsync(new OpenOfficePreviewPlugin(options ?? OpenOfficePluginOptions.Default), extension, null, new ByteArrayMetadataStream(document), null, CancellationToken.None);
 
     private sealed class CollectingProgress : IProgress<MediaProgress>
     {

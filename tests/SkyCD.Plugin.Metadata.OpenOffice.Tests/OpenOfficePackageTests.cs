@@ -69,8 +69,8 @@ public class OpenOfficePackageTests
 
         // Only the container facts differ, because the two packages declare different document types.
         Assert.Equal(DocumentValues(accepted), DocumentValues(rejected));
-        Assert.Equal("text", accepted.Values.Single(value => value.Key == OpenOfficeSchema.DocumentType).Text);
-        Assert.Equal("text-template", rejected.Values.Single(value => value.Key == OpenOfficeSchema.DocumentType).Text);
+        Assert.Equal("text", accepted[OpenOfficeSchema.DocumentType]);
+        Assert.Equal("text-template", rejected[OpenOfficeSchema.DocumentType]);
     }
 
     [Fact]
@@ -82,33 +82,24 @@ public class OpenOfficePackageTests
                 OpenOfficeFixtures.OdfDocument(contentType: OpenOfficeFixtures.OdfTextTemplateContentType),
                 "Thumbnails/thumbnail.png",
                 OpenOfficeFixtures.Png(96, 64)),
-            new MediaItem(".ott", OpenOfficeFixtures.OdfTextTemplateContentType, 0));
+            ".ott");
 
-        Assert.Equal(accepted.Artifacts.Count, rejected.Artifacts.Count);
         Assert.Equal(
-            accepted.Artifacts[0].Data.ToArray(),
-            rejected.Artifacts[0].Data.ToArray());
+            Assert.IsType<MediaPreviewArtifact>(accepted).Data.ToArray(),
+            Assert.IsType<MediaPreviewArtifact>(rejected).Data.ToArray());
     }
 
-    private static IReadOnlyList<MediaMetadataValue> DocumentValues(MediaExtractionResult result) =>
-        result.Values.Where(value => !ContainerFacts.Contains(value.Key)).ToList();
+    private static IReadOnlyList<KeyValuePair<string, object>> DocumentValues(Dictionary<string, object> result) =>
+        result.Where(value => !ContainerFacts.Contains(value.Key)).ToList();
 
-    private static Task<MediaExtractionResult> ExtractAsync(
+    private static Task<Dictionary<string, object>> ExtractAsync(
         byte[] document,
         string extension = ".odt",
         string? contentType = null)
     {
-        return new OpenOfficeMetadataPlugin().ExtractAsync(
-            new MediaItem(extension, contentType, document.Length),
-            new ByteArrayMediaSource(document),
-            progress: null,
-            CancellationToken.None);
+        return OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(), extension, contentType, new ByteArrayMetadataStream(document), null, CancellationToken.None);
     }
 
-    private static Task<MediaPreviewResult> PreviewAsync(byte[] document, MediaItem? item = null) =>
-        new OpenOfficePreviewPlugin().GeneratePreviewAsync(
-            item ?? new MediaItem(".odt", null, document.Length),
-            new ByteArrayMediaSource(document),
-            progress: null,
-            CancellationToken.None);
+    private static Task<MediaPreviewArtifact?> PreviewAsync(byte[] document, string extension = ".odt") =>
+        OpenOfficeMetadataPluginTests.GetPreviewAsync(new OpenOfficePreviewPlugin(), extension, null, new ByteArrayMetadataStream(document), null, CancellationToken.None);
 }

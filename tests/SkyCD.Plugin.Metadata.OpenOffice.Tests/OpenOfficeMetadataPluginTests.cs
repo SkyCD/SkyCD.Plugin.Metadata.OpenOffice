@@ -122,7 +122,7 @@ public class OpenOfficeMetadataPluginTests
         Assert.Equal("odf", Text(result, OpenOfficeSchema.Container));
         Assert.Equal("text", Text(result, OpenOfficeSchema.DocumentType));
         Assert.False(Boolean(result, OpenOfficeSchema.IsEncrypted));
-        Assert.Equal(3, result.Values.Count);
+        Assert.Equal(3, result.Count);
         Assert.Null(Text(result, OpenOfficeSchema.Title));
         Assert.Null(Text(result, OpenOfficeSchema.FormatVersion));
         AssertSchemaConformance(result);
@@ -145,7 +145,7 @@ public class OpenOfficeMetadataPluginTests
 
         Assert.Equal("odf", Text(result, OpenOfficeSchema.Container));
         Assert.Equal("1.2", Text(result, OpenOfficeSchema.FormatVersion));
-        Assert.Equal(4, result.Values.Count);
+        Assert.Equal(4, result.Count);
         Assert.Null(Text(result, OpenOfficeSchema.Title));
         AssertSchemaConformance(result);
     }
@@ -306,11 +306,10 @@ public class OpenOfficeMetadataPluginTests
     public async Task OversizedSource_IsRejectedBeforeAnyRead()
     {
         var document = OpenOfficeFixtures.OdfDocument();
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
 
         var exception = await Assert.ThrowsAsync<OpenOfficeSourceTooLargeException>(() =>
-            new OpenOfficeMetadataPlugin(new OpenOfficePluginOptions(maxSourceBytes: 100)).ExtractAsync(
-                new MediaItem(".odt", null, document.Length), source, null, CancellationToken.None));
+            OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(new OpenOfficePluginOptions(maxSourceBytes: 100)), ".odt", null, source, null, CancellationToken.None));
 
         Assert.Contains(document.Length.ToString(), exception.Message, StringComparison.Ordinal);
         Assert.Equal(0, source.ChargedBytes);
@@ -329,7 +328,7 @@ public class OpenOfficeMetadataPluginTests
         Assert.Equal("odf", Text(result, OpenOfficeSchema.Container));
         Assert.Equal("text", Text(result, OpenOfficeSchema.DocumentType));
         Assert.False(Boolean(result, OpenOfficeSchema.IsEncrypted));
-        Assert.Equal(3, result.Values.Count);
+        Assert.Equal(3, result.Count);
         Assert.Null(Text(result, OpenOfficeSchema.Title));
         AssertSchemaConformance(result);
     }
@@ -340,11 +339,10 @@ public class OpenOfficeMetadataPluginTests
         using var cancellation = new CancellationTokenSource();
         await cancellation.CancelAsync();
         var document = OpenOfficeFixtures.OdfDocument();
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            new OpenOfficeMetadataPlugin().ExtractAsync(
-                new MediaItem(".odt", null, document.Length), source, null, cancellation.Token));
+            OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(), ".odt", null, source, null, cancellation.Token));
 
         Assert.Equal(0, source.ChargedBytes);
         Assert.Equal(0, source.ReadCount);
@@ -354,10 +352,9 @@ public class OpenOfficeMetadataPluginTests
     public async Task Source_IsReadOnceAndChargedExactlyOnce()
     {
         var document = OpenOfficeFixtures.OdfDocument();
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
 
-        await new OpenOfficeMetadataPlugin().ExtractAsync(
-            new MediaItem(".odt", null, document.Length), source, null, CancellationToken.None);
+        await OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(), ".odt", null, source, null, CancellationToken.None);
 
         Assert.Equal(document.Length, source.ChargedBytes);
         Assert.Equal(1, source.ReadCount);
@@ -368,54 +365,65 @@ public class OpenOfficeMetadataPluginTests
     {
         var progress = new CollectingProgress();
         var document = OpenOfficeFixtures.OdfDocument();
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
 
-        await new OpenOfficeMetadataPlugin().ExtractAsync(
-            new MediaItem(".odt", null, document.Length), source, progress, CancellationToken.None);
+        await OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(), ".odt", null, source, progress, CancellationToken.None);
 
         Assert.NotEmpty(progress.Reports);
         Assert.Equal(1, progress.Reports[^1]);
     }
 
-    private static async Task<MediaExtractionResult> ExtractAsync(
+    private static async Task<Dictionary<string, object>> ExtractAsync(
         byte[] document,
         string extension = ".odt",
         string? contentType = null,
         OpenOfficePluginOptions? options = null)
     {
-        var source = new ByteArrayMediaSource(document);
+        var source = new ByteArrayMetadataStream(document);
         var plugin = options is null ? new OpenOfficeMetadataPlugin() : new OpenOfficeMetadataPlugin(options);
-        return await plugin.ExtractAsync(
-            new MediaItem(extension, contentType, document.Length), source, null, CancellationToken.None);
+        return await OpenOfficeMetadataPluginTests.GatherAsync(plugin, extension, contentType, source, null, CancellationToken.None);
     }
 
-    private static string? Text(MediaExtractionResult result, string key) =>
-        result.Values.SingleOrDefault(value => value.Key == key)?.Text;
+    private static string? Text(Dictionary<string, object> result, string key) =>
+        result.GetValueOrDefault(key) as string;
 
-    private static bool? Boolean(MediaExtractionResult result, string key) =>
-        result.Values.SingleOrDefault(value => value.Key == key)?.Boolean;
+    private static bool? Boolean(Dictionary<string, object> result, string key) =>
+        result.GetValueOrDefault(key) as bool?;
 
-    private static long? Integer(MediaExtractionResult result, string key) =>
-        result.Values.SingleOrDefault(value => value.Key == key)?.Integer;
+    private static long? Integer(Dictionary<string, object> result, string key) =>
+        result.TryGetValue(key, out var value) ? Convert.ToInt64(value) : null;
 
-    private static DateTimeOffset? Timestamp(MediaExtractionResult result, string key) =>
-        result.Values.SingleOrDefault(value => value.Key == key)?.Timestamp;
+    private static DateTimeOffset? Timestamp(Dictionary<string, object> result, string key) =>
+        result.GetValueOrDefault(key) as DateTimeOffset?;
 
-    private static void AssertSchemaConformance(MediaExtractionResult result)
+    private static void AssertSchemaConformance(Dictionary<string, object> result)
     {
         var fields = new OpenOfficeMetadataPlugin().Descriptor.Schema.Fields
             .ToDictionary(field => field.Key, StringComparer.Ordinal);
 
-        Assert.Equal(result.Values.Count,
-            result.Values.Select(value => value.Key).Distinct(StringComparer.Ordinal).Count());
+        Assert.All(result.Keys, key => Assert.True(fields.ContainsKey(key), $"Unknown key {key}."));
+    }
 
-        foreach (var value in result.Values)
+    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
+        string? contentType, ByteArrayMetadataStream source, IProgress<MediaProgress>? progress, CancellationToken token)
+    {
+        using (source)
+        using (var input = new MetadataGatheringInput("fixture" + extension, source) { Progress = progress })
         {
-            Assert.True(fields.TryGetValue(value.Key, out var field), $"Unknown key {value.Key}.");
-            Assert.Equal(field!.Type, value.Type);
-            var payloads = new object?[] { value.Text, value.Integer, value.Number, value.Boolean, value.Timestamp };
-            Assert.Equal(1, payloads.Count(payload => payload is not null));
+            var properties = new Dictionary<string, object>();
+            if (contentType is not null) properties["ContentType"] = contentType;
+            await gatherer.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, token);
+            properties.Remove("ContentType");
+            return properties;
         }
+    }
+
+    internal static async Task<MediaPreviewArtifact?> GetPreviewAsync(OpenOfficePreviewPlugin gatherer,
+        string extension, string? contentType, ByteArrayMetadataStream source, IProgress<MediaProgress>? progress,
+        CancellationToken token)
+    {
+        var properties = await GatherAsync(gatherer, extension, contentType, source, progress, token);
+        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
     }
 
     private sealed class CollectingProgress : IProgress<MediaProgress>
