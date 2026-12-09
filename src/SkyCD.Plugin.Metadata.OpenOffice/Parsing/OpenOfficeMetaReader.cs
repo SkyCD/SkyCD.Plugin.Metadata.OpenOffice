@@ -12,7 +12,7 @@ using SkyCD.Plugin.Metadata.OpenOffice.Models;
 namespace SkyCD.Plugin.Metadata.OpenOffice.Parsing;
 
 /// <summary>The <c>office:version</c> attribute and the metadata values parsed from <c>meta.xml</c>.</summary>
-internal sealed record OpenOfficeMetadata(string? FormatVersion, IReadOnlyList<MediaMetadataValue> Values);
+internal sealed record OpenOfficeMetadata(string? FormatVersion, IReadOnlyDictionary<string, object> Values);
 
 /// <summary>
 /// Parses the <c>office:meta</c> element of an OpenDocument or OpenOffice.org metadata member.
@@ -106,7 +106,7 @@ internal static class OpenOfficeMetaReader
             OpenOfficeNamespaces.IsOffice(element.Name) &&
             string.Equals(element.Name.LocalName, "meta", StringComparison.Ordinal));
 
-        var values = new List<MediaMetadataValue>();
+        var values = new Dictionary<string, object>();
         if (meta is not null)
         {
             ReadMeta(meta, values);
@@ -115,7 +115,7 @@ internal static class OpenOfficeMetaReader
         return new OpenOfficeMetadata(formatVersion, values);
     }
 
-    private static void ReadMeta(XElement meta, List<MediaMetadataValue> values)
+    private static void ReadMeta(XElement meta, Dictionary<string, object> values)
     {
         var published = new HashSet<string>(StringComparer.Ordinal);
         var keywords = new List<string>();
@@ -138,14 +138,13 @@ internal static class OpenOfficeMetaReader
 
         if (keywords.Count > 0 && published.Add(OpenOfficeSchema.Keywords))
         {
-            values.Add(new MediaMetadataValue(OpenOfficeSchema.Keywords, MediaMetadataType.Text,
-                Text: string.Join(", ", keywords)));
+            values[OpenOfficeSchema.Keywords] = string.Join(", ", keywords);
         }
     }
 
     private static void ReadDublinCoreElement(
         XElement element,
-        List<MediaMetadataValue> values,
+        Dictionary<string, object> values,
         HashSet<string> published)
     {
         if (DublinCoreTextFields.TryGetValue(element.Name.LocalName, out var key))
@@ -160,7 +159,7 @@ internal static class OpenOfficeMetaReader
 
     private static void ReadMetaElement(
         XElement element,
-        List<MediaMetadataValue> values,
+        Dictionary<string, object> values,
         HashSet<string> published,
         List<string> keywords)
     {
@@ -199,7 +198,7 @@ internal static class OpenOfficeMetaReader
 
     private static void ReadStatistics(
         XElement statistic,
-        List<MediaMetadataValue> values,
+        Dictionary<string, object> values,
         HashSet<string> published)
     {
         foreach (var attribute in statistic.Attributes())
@@ -217,7 +216,7 @@ internal static class OpenOfficeMetaReader
         string.Concat(element.Nodes().OfType<XText>().Select(node => node.Value));
 
     private static void AddText(
-        List<MediaMetadataValue> values,
+        Dictionary<string, object> values,
         HashSet<string> published,
         string key,
         string text)
@@ -228,11 +227,11 @@ internal static class OpenOfficeMetaReader
             return;
         }
 
-        values.Add(new MediaMetadataValue(key, MediaMetadataType.Text, Text: value));
+        values[key] = value;
     }
 
     private static void AddTimestamp(
-        List<MediaMetadataValue> values,
+        Dictionary<string, object> values,
         HashSet<string> published,
         string key,
         DateTimeOffset? timestamp)
@@ -242,11 +241,11 @@ internal static class OpenOfficeMetaReader
             return;
         }
 
-        values.Add(new MediaMetadataValue(key, MediaMetadataType.Timestamp, Timestamp: value));
+        values[key] = value;
     }
 
     private static void AddInteger(
-        List<MediaMetadataValue> values,
+        Dictionary<string, object> values,
         HashSet<string> published,
         string key,
         long? number)
@@ -256,7 +255,7 @@ internal static class OpenOfficeMetaReader
             return;
         }
 
-        values.Add(new MediaMetadataValue(key, MediaMetadataType.Integer, Integer: value));
+        values[key] = value;
     }
 
     private static long? ParseNonNegativeInteger(string text) =>
