@@ -1,3 +1,4 @@
+using SkyCD.SDK.Capabilities.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -411,9 +412,9 @@ public class OpenOfficeMetadataPluginTests
         using (var input = new MetadataGatheringInput("fixture" + extension, source) { Progress = progress })
         {
             var properties = new Dictionary<string, object>();
-            if (contentType is not null) properties["ContentType"] = contentType;
+            if (contentType is not null) properties[KnownPropertyKeys.MimeType] = contentType;
             await gatherer.GatherAsync(MetadataTarget.FilePath("fixture" + extension), properties, input, token);
-            properties.Remove("ContentType");
+            properties.Remove(KnownPropertyKeys.MimeType);
             return properties;
         }
     }
@@ -423,7 +424,7 @@ public class OpenOfficeMetadataPluginTests
         CancellationToken token)
     {
         var properties = await GatherAsync(gatherer, extension, contentType, source, progress, token);
-        return properties.GetValueOrDefault(MetadataPropertyNames.Preview) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as MediaPreviewArtifact;
     }
 
     private sealed class CollectingProgress : IProgress<MediaProgress>
