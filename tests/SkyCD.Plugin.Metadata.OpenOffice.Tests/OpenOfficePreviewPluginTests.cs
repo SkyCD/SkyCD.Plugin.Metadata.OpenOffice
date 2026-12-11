@@ -15,15 +15,15 @@ public class OpenOfficePreviewPluginTests
     [Fact]
     public void Descriptor_ClaimsTheSameSourcesAndAnIdentityOnlySchema()
     {
-        var descriptor = new OpenOfficePreviewPlugin().Descriptor;
-        var metadata = new OpenOfficeMetadataPlugin().Descriptor;
+        var descriptor = new OpenOfficePreviewPlugin();
+        var metadata = new OpenOfficeMetadataPlugin();
 
-        Assert.Equal(metadata.Extensions, descriptor.Extensions);
-        Assert.Equal(metadata.ContentTypes, descriptor.ContentTypes);
-        Assert.Equal(OpenOfficeSchema.PreviewSchemaId, descriptor.SchemaId);
-        Assert.Equal(2, descriptor.SchemaVersion);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.PropertyKeys));
-        Assert.False(descriptor.IsOptIn);
+        Assert.Equal(metadata.FileExtensions, descriptor.FileExtensions);
+        Assert.Equal(metadata.FileContentTypes, descriptor.FileContentTypes);
+        Assert.Equal(OpenOfficeSchema.PreviewSchemaId, descriptor.OutputSchemaId);
+        Assert.Equal(2, descriptor.OutputSchemaVersion);
+        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
+        Assert.False(descriptor.IsFileOptIn);
     }
 
     [Fact]

@@ -17,18 +17,18 @@ public class OpenOfficeMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsOpenOfficePackagesAndAVersionedSchema()
     {
-        var descriptor = new OpenOfficeMetadataPlugin().Descriptor;
+        var descriptor = new OpenOfficeMetadataPlugin();
 
-        Assert.Contains(".odt", descriptor.Extensions);
-        Assert.Contains(".ods", descriptor.Extensions);
-        Assert.Contains(".odp", descriptor.Extensions);
-        Assert.Contains(".sxw", descriptor.Extensions);
-        Assert.DoesNotContain(".otf", descriptor.Extensions);
-        Assert.DoesNotContain(".otc", descriptor.Extensions);
-        Assert.Contains("application/vnd.oasis.opendocument.text", descriptor.ContentTypes);
-        Assert.Contains("application/vnd.sun.xml.writer", descriptor.ContentTypes);
-        Assert.Equal(OpenOfficeSchema.MetadataSchemaId, descriptor.SchemaId);
-        Assert.Equal(1, descriptor.SchemaVersion);
+        Assert.Contains(".odt", descriptor.FileExtensions);
+        Assert.Contains(".ods", descriptor.FileExtensions);
+        Assert.Contains(".odp", descriptor.FileExtensions);
+        Assert.Contains(".sxw", descriptor.FileExtensions);
+        Assert.DoesNotContain(".otf", descriptor.FileExtensions);
+        Assert.DoesNotContain(".otc", descriptor.FileExtensions);
+        Assert.Contains("application/vnd.oasis.opendocument.text", descriptor.FileContentTypes);
+        Assert.Contains("application/vnd.sun.xml.writer", descriptor.FileContentTypes);
+        Assert.Equal(OpenOfficeSchema.MetadataSchemaId, descriptor.OutputSchemaId);
+        Assert.Equal(1, descriptor.OutputSchemaVersion);
     }
 
     [Fact]
@@ -399,7 +399,7 @@ public class OpenOfficeMetadataPluginTests
 
     private static void AssertSchemaConformance(Dictionary<string, object> result)
     {
-        var fields = new OpenOfficeMetadataPlugin().Descriptor.PropertyKeys
+        var fields = new OpenOfficeMetadataPlugin().OutputPropertyKeys
             .ToHashSet(StringComparer.Ordinal);
 
         Assert.All(result.Keys, key => Assert.True(fields.Contains(key), $"Unknown key {key}."));

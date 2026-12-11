@@ -21,11 +21,9 @@ namespace SkyCD.Plugin.Metadata.OpenOffice;
 /// </remarks>
 public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.SchemaId;
+    public string SourceId => OutputSchemaId;
     public string DisplayName => "Open Office Metadata";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
-    public MediaDescriptor FileDescriptor => Descriptor;
-
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
         IDictionary<string, object> properties) => input.FileName is not null;
 
@@ -47,8 +45,14 @@ public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public MediaDescriptor Descriptor =>
-        OpenOfficeSchema.Metadata with { Extensions = OpenOfficeSchema.Extensions, ContentTypes = OpenOfficeSchema.ContentTypes };
+    public string OutputSchemaId => OpenOfficeSchema.MetadataSchemaId;
+    public int OutputSchemaVersion => OpenOfficeSchema.MetadataSchemaVersion;
+    public IReadOnlyList<string> OutputPropertyKeys => OpenOfficeSchema.MetadataPropertyKeys;
+    public IReadOnlyDictionary<string, string>? OutputUnits => OpenOfficeSchema.MetadataUnits;
+    public IReadOnlyList<string> FileExtensions => OpenOfficeSchema.Extensions;
+    public IReadOnlyList<string> FileContentTypes => OpenOfficeSchema.ContentTypes;
+    public int FilePriority => 0;
+    public bool IsFileOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)

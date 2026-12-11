@@ -103,8 +103,11 @@ public static class OpenOfficeSchema
         "application/vnd.sun.xml.math"
     ];
 
-    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
+    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [EditingTimeMinutes] = "min"
+    };
+    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
         Container,
         DocumentType,
         FormatVersion,
@@ -142,11 +145,8 @@ public static class OpenOfficeSchema
         CharacterCount,
         CellCount,
         SheetCount
-    ], new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [EditingTimeMinutes] = "min"
-    });
+    ];
 
     /// <summary>Preview results carry the embedded thumbnail rather than values, so the schema is identity only.</summary>
-    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
+    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }
