@@ -1,0 +1,17 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        open_office:
+          exceptions:
+            open_office_document_parse_exception: "Nepavyko nuskaityti „OpenOffice“ dokumento."
+            open_office_empty_metadata_exception: "„OpenOffice“ dokumento metaduomenys tušti."
+            open_office_empty_source_exception: "„OpenOffice“ dokumentas tuščias."
+            open_office_encrypted_metadata_exception: "„OpenOffice“ dokumento metaduomenys užšifruoti."
+            open_office_encrypted_metadata_read_exception: "Nepavyko nuskaityti užšifruotų „OpenOffice“ dokumento metaduomenų."
+            open_office_invalid_metadata_root_exception: "„OpenOffice“ metaduomenų dokumento šakninis elementas netinkamas."
+            open_office_invalid_zip_container_exception: "Nepavyko atidaryti „OpenOffice“ dokumento archyvo."
+            open_office_invalid_zip_header_exception: "„OpenOffice“ dokumento archyvo antraštė netinkama."
+            open_office_metadata_xml_parse_exception: "„OpenOffice“ dokumente yra netinkamų XML metaduomenų."
+            open_office_source_too_large_exception: "„OpenOffice“ dokumentas viršija palaikomą dydžio ribą."
+            open_office_truncated_source_exception: "„OpenOffice“ dokumentas baigėsi anksčiau, nei perskaitomi visi numatyti duomenys."

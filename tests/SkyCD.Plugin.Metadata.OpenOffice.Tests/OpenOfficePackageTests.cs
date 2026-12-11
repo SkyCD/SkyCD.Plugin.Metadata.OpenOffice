@@ -97,7 +97,7 @@ public class OpenOfficePackageTests
         string extension = ".odt",
         string? contentType = null)
     {
-        return OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(), extension, contentType, new ByteArrayMetadataStream(document), null, CancellationToken.None);
+        return OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(new RecordingTranslationRegistry()), extension, contentType, new ByteArrayMetadataStream(document), null, CancellationToken.None);
     }
 
     private static Task<byte[]?> PreviewAsync(byte[] document, string extension = ".odt") =>

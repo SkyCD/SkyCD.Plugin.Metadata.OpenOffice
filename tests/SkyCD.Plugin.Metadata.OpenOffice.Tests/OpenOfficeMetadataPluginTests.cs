@@ -17,7 +17,7 @@ public class OpenOfficeMetadataPluginTests
     [Fact]
     public void Descriptor_ClaimsOpenOfficePackages()
     {
-        var descriptor = new OpenOfficeMetadataPlugin();
+        var descriptor = new OpenOfficeMetadataPlugin(new RecordingTranslationRegistry());
 
         Assert.Contains(".odt", descriptor.SupportedExtensions);
         Assert.Contains(".ods", descriptor.SupportedExtensions);
@@ -304,7 +304,7 @@ public class OpenOfficeMetadataPluginTests
         var source = new ByteArrayMetadataStream(document);
 
         var exception = await Assert.ThrowsAsync<OpenOfficeSourceTooLargeException>(() =>
-            OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(new OpenOfficePluginOptions(maxSourceBytes: 100)), ".odt", null, source, null, CancellationToken.None));
+            OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(new RecordingTranslationRegistry(), new OpenOfficePluginOptions(maxSourceBytes: 100)), ".odt", null, source, null, CancellationToken.None));
 
         Assert.Contains(document.Length.ToString(), exception.Message, StringComparison.Ordinal);
         Assert.Equal(0, source.ChargedBytes);
@@ -336,7 +336,7 @@ public class OpenOfficeMetadataPluginTests
         var source = new ByteArrayMetadataStream(document);
 
         await Assert.ThrowsAnyAsync<OperationCanceledException>(() =>
-            OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(), ".odt", null, source, null, cancellation.Token));
+            OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(new RecordingTranslationRegistry()), ".odt", null, source, null, cancellation.Token));
 
         Assert.Equal(0, source.ChargedBytes);
         Assert.Equal(0, source.ReadCount);
@@ -348,7 +348,7 @@ public class OpenOfficeMetadataPluginTests
         var document = OpenOfficeFixtures.OdfDocument();
         var source = new ByteArrayMetadataStream(document);
 
-        await OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(), ".odt", null, source, null, CancellationToken.None);
+        await OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(new RecordingTranslationRegistry()), ".odt", null, source, null, CancellationToken.None);
 
         Assert.Equal(document.Length, source.ChargedBytes);
         Assert.Equal(1, source.ReadCount);
@@ -361,7 +361,7 @@ public class OpenOfficeMetadataPluginTests
         var document = OpenOfficeFixtures.OdfDocument();
         var source = new ByteArrayMetadataStream(document);
 
-        await OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(), ".odt", null, source, progress, CancellationToken.None);
+        await OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(new RecordingTranslationRegistry()), ".odt", null, source, progress, CancellationToken.None);
 
         Assert.NotEmpty(progress.Reports);
         Assert.Equal(1, progress.Reports[^1]);
@@ -374,7 +374,7 @@ public class OpenOfficeMetadataPluginTests
         OpenOfficePluginOptions? options = null)
     {
         var source = new ByteArrayMetadataStream(document);
-        var plugin = options is null ? new OpenOfficeMetadataPlugin() : new OpenOfficeMetadataPlugin(options);
+        var plugin = options is null ? new OpenOfficeMetadataPlugin(new RecordingTranslationRegistry()) : new OpenOfficeMetadataPlugin(new RecordingTranslationRegistry(), options);
         return await OpenOfficeMetadataPluginTests.GatherAsync(plugin, extension, contentType, source, null, CancellationToken.None);
     }
 
