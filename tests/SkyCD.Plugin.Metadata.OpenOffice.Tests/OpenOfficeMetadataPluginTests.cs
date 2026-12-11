@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -15,20 +15,19 @@ namespace SkyCD.Plugin.Metadata.OpenOffice.Tests;
 public class OpenOfficeMetadataPluginTests
 {
     [Fact]
-    public void Descriptor_ClaimsOpenOfficePackagesAndAVersionedSchema()
+    public void Descriptor_ClaimsOpenOfficePackages()
     {
-        var descriptor = new OpenOfficeMetadataPlugin().Descriptor;
+        var descriptor = new OpenOfficeMetadataPlugin();
 
-        Assert.Contains(".odt", descriptor.Extensions);
-        Assert.Contains(".ods", descriptor.Extensions);
-        Assert.Contains(".odp", descriptor.Extensions);
-        Assert.Contains(".sxw", descriptor.Extensions);
-        Assert.DoesNotContain(".otf", descriptor.Extensions);
-        Assert.DoesNotContain(".otc", descriptor.Extensions);
-        Assert.Contains("application/vnd.oasis.opendocument.text", descriptor.ContentTypes);
-        Assert.Contains("application/vnd.sun.xml.writer", descriptor.ContentTypes);
-        Assert.Equal(OpenOfficeSchema.MetadataSchemaId, descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
+        Assert.Contains(".odt", descriptor.SupportedExtensions);
+        Assert.Contains(".ods", descriptor.SupportedExtensions);
+        Assert.Contains(".odp", descriptor.SupportedExtensions);
+        Assert.Contains(".sxw", descriptor.SupportedExtensions);
+        Assert.DoesNotContain(".otf", descriptor.SupportedExtensions);
+        Assert.DoesNotContain(".otc", descriptor.SupportedExtensions);
+        Assert.Contains("application/vnd.oasis.opendocument.text", descriptor.SupportedContentTypes);
+        Assert.Contains("application/vnd.sun.xml.writer", descriptor.SupportedContentTypes);
+
     }
 
     [Fact]
@@ -83,7 +82,6 @@ public class OpenOfficeMetadataPluginTests
         Assert.Equal(0L, Integer(result, OpenOfficeSchema.CellCount));
         Assert.Equal(0L, Integer(result, OpenOfficeSchema.SheetCount));
 
-        AssertSchemaConformance(result);
     }
 
     [Fact]
@@ -101,7 +99,6 @@ public class OpenOfficeMetadataPluginTests
         Assert.Equal(150L, Integer(result, OpenOfficeSchema.EditingTimeMinutes));
         Assert.Equal(new DateTimeOffset(2024, 3, 1, 12, 30, 15, TimeSpan.Zero),
             Timestamp(result, OpenOfficeSchema.CreatedAt));
-        AssertSchemaConformance(result);
     }
 
     [Fact]
@@ -126,7 +123,6 @@ public class OpenOfficeMetadataPluginTests
         Assert.Equal(3, result.Count);
         Assert.Null(Text(result, OpenOfficeSchema.Title));
         Assert.Null(Text(result, OpenOfficeSchema.FormatVersion));
-        AssertSchemaConformance(result);
     }
 
     [Fact]
@@ -148,7 +144,6 @@ public class OpenOfficeMetadataPluginTests
         Assert.Equal("1.2", Text(result, OpenOfficeSchema.FormatVersion));
         Assert.Equal(4, result.Count);
         Assert.Null(Text(result, OpenOfficeSchema.Title));
-        AssertSchemaConformance(result);
     }
 
     [Fact]
@@ -176,7 +171,6 @@ public class OpenOfficeMetadataPluginTests
         Assert.Null(Integer(result, OpenOfficeSchema.PageCount));
         Assert.Null(Integer(result, OpenOfficeSchema.WordCount));
         Assert.Equal(42L, Integer(result, OpenOfficeSchema.CharacterCount));
-        AssertSchemaConformance(result);
     }
 
     [Fact]
@@ -331,7 +325,6 @@ public class OpenOfficeMetadataPluginTests
         Assert.False(Boolean(result, OpenOfficeSchema.IsEncrypted));
         Assert.Equal(3, result.Count);
         Assert.Null(Text(result, OpenOfficeSchema.Title));
-        AssertSchemaConformance(result);
     }
 
     [Fact]
@@ -397,14 +390,6 @@ public class OpenOfficeMetadataPluginTests
     private static DateTimeOffset? Timestamp(Dictionary<string, object> result, string key) =>
         result.GetValueOrDefault(key) as DateTimeOffset?;
 
-    private static void AssertSchemaConformance(Dictionary<string, object> result)
-    {
-        var fields = new OpenOfficeMetadataPlugin().Descriptor.Schema.Fields
-            .ToDictionary(field => field.Key, StringComparer.Ordinal);
-
-        Assert.All(result.Keys, key => Assert.True(fields.ContainsKey(key), $"Unknown key {key}."));
-    }
-
     internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
         string? contentType, ByteArrayMetadataStream source, IProgress<MediaProgress>? progress, CancellationToken token)
     {
@@ -419,12 +404,12 @@ public class OpenOfficeMetadataPluginTests
         }
     }
 
-    internal static async Task<MediaPreviewArtifact?> GetPreviewAsync(OpenOfficePreviewPlugin gatherer,
+    internal static async Task<byte[]?> GetPreviewAsync(OpenOfficePreviewPlugin gatherer,
         string extension, string? contentType, ByteArrayMetadataStream source, IProgress<MediaProgress>? progress,
         CancellationToken token)
     {
         var properties = await GatherAsync(gatherer, extension, contentType, source, progress, token);
-        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as byte[];
     }
 
     private sealed class CollectingProgress : IProgress<MediaProgress>

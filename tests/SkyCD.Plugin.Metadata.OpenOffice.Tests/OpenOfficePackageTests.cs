@@ -85,8 +85,8 @@ public class OpenOfficePackageTests
             ".ott");
 
         Assert.Equal(
-            Assert.IsType<MediaPreviewArtifact>(accepted).Data.ToArray(),
-            Assert.IsType<MediaPreviewArtifact>(rejected).Data.ToArray());
+            Assert.IsType<byte[]>(accepted),
+            Assert.IsType<byte[]>(rejected));
     }
 
     private static IReadOnlyList<KeyValuePair<string, object>> DocumentValues(Dictionary<string, object> result) =>
@@ -100,6 +100,6 @@ public class OpenOfficePackageTests
         return OpenOfficeMetadataPluginTests.GatherAsync(new OpenOfficeMetadataPlugin(), extension, contentType, new ByteArrayMetadataStream(document), null, CancellationToken.None);
     }
 
-    private static Task<MediaPreviewArtifact?> PreviewAsync(byte[] document, string extension = ".odt") =>
+    private static Task<byte[]?> PreviewAsync(byte[] document, string extension = ".odt") =>
         OpenOfficeMetadataPluginTests.GetPreviewAsync(new OpenOfficePreviewPlugin(), extension, null, new ByteArrayMetadataStream(document), null, CancellationToken.None);
 }

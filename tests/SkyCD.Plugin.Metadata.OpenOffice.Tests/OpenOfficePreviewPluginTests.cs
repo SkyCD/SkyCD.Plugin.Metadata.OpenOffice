@@ -1,4 +1,4 @@
-using SkyCD.SDK.Capabilities.Properties;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using System;
 using System.Threading;
@@ -13,16 +13,14 @@ namespace SkyCD.Plugin.Metadata.OpenOffice.Tests;
 public class OpenOfficePreviewPluginTests
 {
     [Fact]
-    public void Descriptor_ClaimsTheSameSourcesAndAnIdentityOnlySchema()
+    public void Descriptor_ClaimsTheSameSources()
     {
-        var descriptor = new OpenOfficePreviewPlugin().Descriptor;
-        var metadata = new OpenOfficeMetadataPlugin().Descriptor;
+        var descriptor = new OpenOfficePreviewPlugin();
+        var metadata = new OpenOfficeMetadataPlugin();
 
-        Assert.Equal(metadata.Extensions, descriptor.Extensions);
-        Assert.Equal(metadata.ContentTypes, descriptor.ContentTypes);
-        Assert.Equal(OpenOfficeSchema.PreviewSchemaId, descriptor.Schema.Id);
-        Assert.Equal(2, descriptor.Schema.Version);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.Schema.Fields).Key);
+        Assert.Equal(metadata.SupportedExtensions, descriptor.SupportedExtensions);
+        Assert.Equal(metadata.SupportedContentTypes, descriptor.SupportedContentTypes);
+
         Assert.False(descriptor.IsOptIn);
     }
 
@@ -33,11 +31,11 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document);
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(preview);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.Equal(0x89, artifact.Data.Span[0]);
-        Assert.Equal((byte)'P', artifact.Data.Span[1]);
-        Assert.Equal(OpenOfficeFixtures.Png(96, 64).Length, artifact.Data.Length);
+        var artifact = Assert.IsType<byte[]>(preview);
+
+        Assert.Equal(0x89, artifact[0]);
+        Assert.Equal((byte)'P', artifact[1]);
+        Assert.Equal(OpenOfficeFixtures.Png(96, 64).Length, artifact.Length);
     }
 
     [Fact]
@@ -47,8 +45,8 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document, extension: ".sxw");
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(preview);
-        Assert.Equal("image/png", artifact.ContentType);
+        var artifact = Assert.IsType<byte[]>(preview);
+
     }
 
     [Fact]
@@ -56,7 +54,7 @@ public class OpenOfficePreviewPluginTests
     {
         var preview = await PreviewAsync(OpenOfficeFixtures.OdfDocumentWithCasedThumbnail());
 
-        Assert.IsType<MediaPreviewArtifact>(preview);
+        Assert.IsType<byte[]>(preview);
     }
 
     [Fact]
@@ -220,7 +218,7 @@ public class OpenOfficePreviewPluginTests
         Assert.Equal(1, reports.Values[1]);
     }
 
-    private static Task<MediaPreviewArtifact?> PreviewAsync(byte[] document, OpenOfficePluginOptions? options = null,
+    private static Task<byte[]?> PreviewAsync(byte[] document, OpenOfficePluginOptions? options = null,
         string extension = ".odt") =>
         OpenOfficeMetadataPluginTests.GetPreviewAsync(new OpenOfficePreviewPlugin(options ?? OpenOfficePluginOptions.Default), extension, null, new ByteArrayMetadataStream(document), null, CancellationToken.None);
 

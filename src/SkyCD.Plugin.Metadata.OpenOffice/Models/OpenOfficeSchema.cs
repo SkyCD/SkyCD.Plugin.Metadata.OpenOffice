@@ -1,4 +1,5 @@
-using SkyCD.SDK.Capabilities.Properties;
+using System;
+using SkyCD.SDK.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
 
@@ -12,10 +13,8 @@ namespace SkyCD.Plugin.Metadata.OpenOffice.Models;
 public static class OpenOfficeSchema
 {
     public const string MetadataSchemaId = "skycd.openoffice.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.openoffice.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string Container = "Container";
     public const string DocumentType = "DocumentType";
@@ -102,47 +101,5 @@ public static class OpenOfficeSchema
         "application/vnd.sun.xml.math"
     ];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
-    [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(DocumentType),
-        new MediaMetadataField(FormatVersion),
-        new MediaMetadataField(IsEncrypted),
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Subject),
-        new MediaMetadataField(Description),
-        new MediaMetadataField(Author),
-        new MediaMetadataField(InitialCreator),
-        new MediaMetadataField(Keywords),
-        new MediaMetadataField(Generator),
-        new MediaMetadataField(Language),
-        new MediaMetadataField(Rights),
-        new MediaMetadataField(Publisher),
-        new MediaMetadataField(Contributor),
-        new MediaMetadataField(Identifier),
-        new MediaMetadataField(Source),
-        new MediaMetadataField(Relation),
-        new MediaMetadataField(Coverage),
-        new MediaMetadataField(Type),
-        new MediaMetadataField(Format),
-        new MediaMetadataField(Template),
-        new MediaMetadataField(PrintedBy),
-        new MediaMetadataField(CreatedAt),
-        new MediaMetadataField(ModifiedAt),
-        new MediaMetadataField(PrintedAt),
-        new MediaMetadataField(EditingCycles),
-        new MediaMetadataField(EditingTimeMinutes, "min"),
-        new MediaMetadataField(PageCount),
-        new MediaMetadataField(TableCount),
-        new MediaMetadataField(ImageCount),
-        new MediaMetadataField(ObjectCount),
-        new MediaMetadataField(ParagraphCount),
-        new MediaMetadataField(WordCount),
-        new MediaMetadataField(CharacterCount),
-        new MediaMetadataField(CellCount),
-        new MediaMetadataField(SheetCount)
-    ]);
-
     /// <summary>Preview results carry the embedded thumbnail rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
 }
