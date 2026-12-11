@@ -16,7 +16,7 @@ public class OpenOfficePreviewPluginTests
     public void Descriptor_ClaimsTheSameSources()
     {
         var descriptor = new OpenOfficePreviewPlugin();
-        var metadata = new OpenOfficeMetadataPlugin();
+        var metadata = new OpenOfficeMetadataPlugin(new RecordingTranslationRegistry());
 
         Assert.Equal(metadata.SupportedExtensions, descriptor.SupportedExtensions);
         Assert.Equal(metadata.SupportedContentTypes, descriptor.SupportedContentTypes);

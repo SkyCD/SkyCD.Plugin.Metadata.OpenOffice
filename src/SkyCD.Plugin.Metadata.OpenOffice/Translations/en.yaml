@@ -1,0 +1,17 @@
+exceptions:
+  sky_cd:
+    plugin:
+      metadata:
+        open_office:
+          exceptions:
+            open_office_document_parse_exception: "The OpenOffice document could not be read."
+            open_office_empty_metadata_exception: "The OpenOffice document metadata is empty."
+            open_office_empty_source_exception: "The OpenOffice document is empty."
+            open_office_encrypted_metadata_exception: "The OpenOffice document metadata is encrypted."
+            open_office_encrypted_metadata_read_exception: "The encrypted OpenOffice document metadata could not be read."
+            open_office_invalid_metadata_root_exception: "The OpenOffice metadata document has an invalid root element."
+            open_office_invalid_zip_container_exception: "The OpenOffice document archive could not be opened."
+            open_office_invalid_zip_header_exception: "The OpenOffice document archive header is invalid."
+            open_office_metadata_xml_parse_exception: "The OpenOffice document contains invalid XML metadata."
+            open_office_source_too_large_exception: "The OpenOffice document exceeds the supported size limit."
+            open_office_truncated_source_exception: "The OpenOffice document ended before all expected data could be read."
