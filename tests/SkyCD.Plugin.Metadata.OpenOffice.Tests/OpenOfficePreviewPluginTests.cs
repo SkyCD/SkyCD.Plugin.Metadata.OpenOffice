@@ -31,11 +31,11 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document);
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(preview);
-        Assert.Equal("image/png", artifact.ContentType);
-        Assert.Equal(0x89, artifact.Data.Span[0]);
-        Assert.Equal((byte)'P', artifact.Data.Span[1]);
-        Assert.Equal(OpenOfficeFixtures.Png(96, 64).Length, artifact.Data.Length);
+        var artifact = Assert.IsType<byte[]>(preview);
+
+        Assert.Equal(0x89, artifact[0]);
+        Assert.Equal((byte)'P', artifact[1]);
+        Assert.Equal(OpenOfficeFixtures.Png(96, 64).Length, artifact.Length);
     }
 
     [Fact]
@@ -45,8 +45,8 @@ public class OpenOfficePreviewPluginTests
 
         var preview = await PreviewAsync(document, extension: ".sxw");
 
-        var artifact = Assert.IsType<MediaPreviewArtifact>(preview);
-        Assert.Equal("image/png", artifact.ContentType);
+        var artifact = Assert.IsType<byte[]>(preview);
+
     }
 
     [Fact]
@@ -54,7 +54,7 @@ public class OpenOfficePreviewPluginTests
     {
         var preview = await PreviewAsync(OpenOfficeFixtures.OdfDocumentWithCasedThumbnail());
 
-        Assert.IsType<MediaPreviewArtifact>(preview);
+        Assert.IsType<byte[]>(preview);
     }
 
     [Fact]
@@ -218,7 +218,7 @@ public class OpenOfficePreviewPluginTests
         Assert.Equal(1, reports.Values[1]);
     }
 
-    private static Task<MediaPreviewArtifact?> PreviewAsync(byte[] document, OpenOfficePluginOptions? options = null,
+    private static Task<byte[]?> PreviewAsync(byte[] document, OpenOfficePluginOptions? options = null,
         string extension = ".odt") =>
         OpenOfficeMetadataPluginTests.GetPreviewAsync(new OpenOfficePreviewPlugin(options ?? OpenOfficePluginOptions.Default), extension, null, new ByteArrayMetadataStream(document), null, CancellationToken.None);
 

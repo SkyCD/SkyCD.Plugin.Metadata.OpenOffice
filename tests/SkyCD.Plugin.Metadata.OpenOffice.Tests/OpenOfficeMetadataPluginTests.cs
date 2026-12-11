@@ -404,12 +404,12 @@ public class OpenOfficeMetadataPluginTests
         }
     }
 
-    internal static async Task<MediaPreviewArtifact?> GetPreviewAsync(OpenOfficePreviewPlugin gatherer,
+    internal static async Task<byte[]?> GetPreviewAsync(OpenOfficePreviewPlugin gatherer,
         string extension, string? contentType, ByteArrayMetadataStream source, IProgress<MediaProgress>? progress,
         CancellationToken token)
     {
         var properties = await GatherAsync(gatherer, extension, contentType, source, progress, token);
-        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as MediaPreviewArtifact;
+        return properties.GetValueOrDefault(KnownPropertyKeys.Thumbnail) as byte[];
     }
 
     private sealed class CollectingProgress : IProgress<MediaProgress>

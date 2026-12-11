@@ -83,7 +83,7 @@ public sealed class OpenOfficePreviewPlugin : IMetadataGatherer
         if (thumbnail is null)
             return MetadataGatheringResult.Skip(SourceId);
 
-        properties[KnownPropertyKeys.Thumbnail] = new MediaPreviewArtifact(thumbnail.ContentType, thumbnail.Data);
+        properties[KnownPropertyKeys.Thumbnail] = thumbnail.Data;
         return MetadataGatheringResult.Success(SourceId);
     }
 }
