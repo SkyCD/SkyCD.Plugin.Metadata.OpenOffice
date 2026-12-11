@@ -27,8 +27,8 @@ public class OpenOfficeMetadataPluginTests
         Assert.DoesNotContain(".otc", descriptor.Extensions);
         Assert.Contains("application/vnd.oasis.opendocument.text", descriptor.ContentTypes);
         Assert.Contains("application/vnd.sun.xml.writer", descriptor.ContentTypes);
-        Assert.Equal(OpenOfficeSchema.MetadataSchemaId, descriptor.Schema.Id);
-        Assert.Equal(1, descriptor.Schema.Version);
+        Assert.Equal(OpenOfficeSchema.MetadataSchemaId, descriptor.SchemaId);
+        Assert.Equal(1, descriptor.SchemaVersion);
     }
 
     [Fact]
@@ -399,7 +399,7 @@ public class OpenOfficeMetadataPluginTests
 
     private static void AssertSchemaConformance(Dictionary<string, object> result)
     {
-        var fields = new OpenOfficeMetadataPlugin().Descriptor.Schema.PropertyKeys
+        var fields = new OpenOfficeMetadataPlugin().Descriptor.PropertyKeys
             .ToHashSet(StringComparer.Ordinal);
 
         Assert.All(result.Keys, key => Assert.True(fields.Contains(key), $"Unknown key {key}."));

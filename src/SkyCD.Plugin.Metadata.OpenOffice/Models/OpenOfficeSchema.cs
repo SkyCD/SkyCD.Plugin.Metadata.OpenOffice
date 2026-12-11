@@ -103,7 +103,7 @@ public static class OpenOfficeSchema
         "application/vnd.sun.xml.math"
     ];
 
-    public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
+    public static MediaDescriptor Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
         Container,
         DocumentType,
@@ -148,5 +148,5 @@ public static class OpenOfficeSchema
     });
 
     /// <summary>Preview results carry the embedded thumbnail rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
+    public static MediaDescriptor Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
 }

@@ -20,7 +20,7 @@ namespace SkyCD.Plugin.Metadata.OpenOffice;
 /// </remarks>
 public sealed class OpenOfficePreviewPlugin : IMetadataGatherer
 {
-    public string SourceId => Descriptor.Schema.Id;
+    public string SourceId => Descriptor.SchemaId;
     public string DisplayName => "OpenOffice Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public MediaDescriptor FileDescriptor => Descriptor;
@@ -45,7 +45,7 @@ public sealed class OpenOfficePreviewPlugin : IMetadataGatherer
     }
 
     public MediaDescriptor Descriptor =>
-        new(OpenOfficeSchema.Extensions, OpenOfficeSchema.ContentTypes, OpenOfficeSchema.Preview);
+        OpenOfficeSchema.Preview with { Extensions = OpenOfficeSchema.Extensions, ContentTypes = OpenOfficeSchema.ContentTypes };
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
