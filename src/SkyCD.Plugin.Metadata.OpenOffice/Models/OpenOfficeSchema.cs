@@ -13,10 +13,8 @@ namespace SkyCD.Plugin.Metadata.OpenOffice.Models;
 public static class OpenOfficeSchema
 {
     public const string MetadataSchemaId = "skycd.openoffice.metadata";
-    public const int MetadataSchemaVersion = 1;
 
     public const string PreviewSchemaId = "skycd.openoffice.preview";
-    public const int PreviewSchemaVersion = 2;
 
     public const string Container = "Container";
     public const string DocumentType = "DocumentType";
@@ -103,50 +101,5 @@ public static class OpenOfficeSchema
         "application/vnd.sun.xml.math"
     ];
 
-    public static readonly IReadOnlyDictionary<string, string> MetadataUnits = new Dictionary<string, string>(StringComparer.Ordinal)
-    {
-        [EditingTimeMinutes] = "min"
-    };
-    public static readonly IReadOnlyList<string> MetadataPropertyKeys = [
-        Container,
-        DocumentType,
-        FormatVersion,
-        IsEncrypted,
-        Title,
-        Subject,
-        Description,
-        Author,
-        InitialCreator,
-        Keywords,
-        Generator,
-        Language,
-        Rights,
-        Publisher,
-        Contributor,
-        Identifier,
-        Source,
-        Relation,
-        Coverage,
-        Type,
-        Format,
-        Template,
-        PrintedBy,
-        CreatedAt,
-        ModifiedAt,
-        PrintedAt,
-        EditingCycles,
-        EditingTimeMinutes,
-        PageCount,
-        TableCount,
-        ImageCount,
-        ObjectCount,
-        ParagraphCount,
-        WordCount,
-        CharacterCount,
-        CellCount,
-        SheetCount
-    ];
-
     /// <summary>Preview results carry the embedded thumbnail rather than values, so the schema is identity only.</summary>
-    public static readonly IReadOnlyList<string> PreviewPropertyKeys = [KnownPropertyKeys.Thumbnail];
 }

@@ -13,16 +13,14 @@ namespace SkyCD.Plugin.Metadata.OpenOffice.Tests;
 public class OpenOfficePreviewPluginTests
 {
     [Fact]
-    public void Descriptor_ClaimsTheSameSourcesAndAnIdentityOnlySchema()
+    public void Descriptor_ClaimsTheSameSources()
     {
         var descriptor = new OpenOfficePreviewPlugin();
         var metadata = new OpenOfficeMetadataPlugin();
 
         Assert.Equal(metadata.SupportedExtensions, descriptor.SupportedExtensions);
         Assert.Equal(metadata.SupportedContentTypes, descriptor.SupportedContentTypes);
-        Assert.Equal(OpenOfficeSchema.PreviewSchemaId, descriptor.OutputSchemaId);
-        Assert.Equal(2, descriptor.OutputSchemaVersion);
-        Assert.Equal(KnownPropertyKeys.Thumbnail, Assert.Single(descriptor.OutputPropertyKeys));
+
         Assert.False(descriptor.IsOptIn);
     }
 

@@ -20,7 +20,7 @@ namespace SkyCD.Plugin.Metadata.OpenOffice;
 /// </remarks>
 public sealed class OpenOfficePreviewPlugin : IMetadataGatherer
 {
-    public string SourceId => OutputSchemaId;
+    public string SourceId => OpenOfficeSchema.PreviewSchemaId;
     public string DisplayName => "OpenOffice Preview";
     public MetadataGatheringScope Scopes => MetadataGatheringScope.File;
     public bool IsSupported(MetadataTarget target, MetadataGatheringInput input,
@@ -42,10 +42,6 @@ public sealed class OpenOfficePreviewPlugin : IMetadataGatherer
         this.options = options ?? throw new ArgumentNullException(nameof(options));
     }
 
-    public string OutputSchemaId => OpenOfficeSchema.PreviewSchemaId;
-    public int OutputSchemaVersion => OpenOfficeSchema.PreviewSchemaVersion;
-    public IReadOnlyList<string> OutputPropertyKeys => OpenOfficeSchema.PreviewPropertyKeys;
-    public IReadOnlyDictionary<string, string>? OutputUnits => null;
     public IReadOnlyList<string> SupportedExtensions => OpenOfficeSchema.Extensions;
     public IReadOnlyList<string> SupportedContentTypes => OpenOfficeSchema.ContentTypes;
     public int GatheringPriority => 0;
