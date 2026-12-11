@@ -45,7 +45,7 @@ internal static class OpenOfficeSourceReader
             }
             catch (EndOfStreamException exception)
             {
-                throw new OpenOfficeDecodeException("the source ended before its reported length", exception);
+                throw new OpenOfficeTruncatedSourceException(exception);
             }
         }
         else
@@ -68,11 +68,11 @@ internal static class OpenOfficeSourceReader
         }
 
         if (bytes.Length == 0)
-            throw new OpenOfficeDecodeException("the source is empty");
+            throw new OpenOfficeEmptySourceException();
 
         if (bytes.Length < 4 || !StartsWithZipMagic(bytes))
         {
-            throw new OpenOfficeDecodeException("the source does not start with a ZIP container header");
+            throw new OpenOfficeInvalidZipHeaderException();
         }
 
         return bytes;

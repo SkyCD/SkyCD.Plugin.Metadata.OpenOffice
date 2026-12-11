@@ -86,14 +86,14 @@ internal static class OpenOfficeMetaReader
         }
         catch (XmlException exception)
         {
-            throw new OpenOfficeDecodeException("the metadata entry is not well-formed XML", exception);
+            throw new OpenOfficeMetadataXmlParseException(exception);
         }
 
-        var root = document.Root ?? throw new OpenOfficeDecodeException("the metadata entry is empty");
+        var root = document.Root ?? throw new OpenOfficeEmptyMetadataException();
         if (!OpenOfficeNamespaces.IsOffice(root.Name) ||
             !string.Equals(root.Name.LocalName, "document-meta", StringComparison.Ordinal))
         {
-            throw new OpenOfficeDecodeException("the metadata entry is not an OpenDocument metadata document");
+            throw new OpenOfficeInvalidMetadataRootException();
         }
 
         var formatVersion = root.Attributes()

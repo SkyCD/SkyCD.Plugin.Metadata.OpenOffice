@@ -66,7 +66,7 @@ internal sealed class OpenOfficePackage : IDisposable
         }
         catch (InvalidDataException exception)
         {
-            throw new OpenOfficeDecodeException("the package is not a valid ZIP container", exception);
+            throw new OpenOfficeInvalidZipContainerException(exception);
         }
 
         try

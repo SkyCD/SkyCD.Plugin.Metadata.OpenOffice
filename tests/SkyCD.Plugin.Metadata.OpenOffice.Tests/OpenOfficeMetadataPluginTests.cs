@@ -245,7 +245,7 @@ public class OpenOfficeMetadataPluginTests
             includeMetadata: false,
             manifestXml: OpenOfficeFixtures.Manifest(true));
 
-        await Assert.ThrowsAsync<OpenOfficeAuthenticationRequiredException>(() => ExtractAsync(document));
+        await Assert.ThrowsAnyAsync<OpenOfficeAuthenticationRequiredException>(() => ExtractAsync(document));
     }
 
     [Fact]
@@ -255,7 +255,7 @@ public class OpenOfficeMetadataPluginTests
             OpenOfficeFixtures.TruncatedMetadata(),
             manifestXml: OpenOfficeFixtures.Manifest(true));
 
-        await Assert.ThrowsAsync<OpenOfficeAuthenticationRequiredException>(() => ExtractAsync(document));
+        await Assert.ThrowsAnyAsync<OpenOfficeAuthenticationRequiredException>(() => ExtractAsync(document));
     }
 
     [Fact]
@@ -264,7 +264,7 @@ public class OpenOfficeMetadataPluginTests
         var document = OpenOfficeFixtures.OdfDocument(
             OpenOfficeFixtures.MetadataWithoutRoot("<dc:title>Odd</dc:title>"));
 
-        await Assert.ThrowsAsync<OpenOfficeDecodeException>(() => ExtractAsync(document));
+        await Assert.ThrowsAnyAsync<OpenOfficeDecodeException>(() => ExtractAsync(document));
     }
 
     [Fact]
@@ -272,7 +272,7 @@ public class OpenOfficeMetadataPluginTests
     {
         var document = OpenOfficeFixtures.OdfDocument(OpenOfficeFixtures.TruncatedMetadata());
 
-        await Assert.ThrowsAsync<OpenOfficeDecodeException>(() => ExtractAsync(document));
+        await Assert.ThrowsAnyAsync<OpenOfficeDecodeException>(() => ExtractAsync(document));
     }
 
     [Fact]
@@ -280,19 +280,19 @@ public class OpenOfficeMetadataPluginTests
     {
         var document = OpenOfficeFixtures.OdfDocument(OpenOfficeFixtures.ExternalEntityMetadata());
 
-        await Assert.ThrowsAsync<OpenOfficeDecodeException>(() => ExtractAsync(document));
+        await Assert.ThrowsAnyAsync<OpenOfficeDecodeException>(() => ExtractAsync(document));
     }
 
     [Fact]
     public async Task EmptySource_IsRejectedAsUnreadable()
     {
-        await Assert.ThrowsAsync<OpenOfficeDecodeException>(() => ExtractAsync([]));
+        await Assert.ThrowsAnyAsync<OpenOfficeDecodeException>(() => ExtractAsync([]));
     }
 
     [Fact]
     public async Task NonZipSource_IsRejectedAsUnreadable()
     {
-        await Assert.ThrowsAsync<OpenOfficeDecodeException>(() => ExtractAsync(OpenOfficeFixtures.NotAZip()));
+        await Assert.ThrowsAnyAsync<OpenOfficeDecodeException>(() => ExtractAsync(OpenOfficeFixtures.NotAZip()));
     }
 
     [Fact]
@@ -300,7 +300,7 @@ public class OpenOfficeMetadataPluginTests
     {
         var document = OpenOfficeFixtures.Truncated(OpenOfficeFixtures.OdfDocument());
 
-        await Assert.ThrowsAsync<OpenOfficeDecodeException>(() => ExtractAsync(document));
+        await Assert.ThrowsAnyAsync<OpenOfficeDecodeException>(() => ExtractAsync(document));
     }
 
     [Fact]
