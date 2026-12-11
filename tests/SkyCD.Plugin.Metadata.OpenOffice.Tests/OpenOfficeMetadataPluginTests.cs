@@ -19,14 +19,14 @@ public class OpenOfficeMetadataPluginTests
     {
         var descriptor = new OpenOfficeMetadataPlugin();
 
-        Assert.Contains(".odt", descriptor.FileExtensions);
-        Assert.Contains(".ods", descriptor.FileExtensions);
-        Assert.Contains(".odp", descriptor.FileExtensions);
-        Assert.Contains(".sxw", descriptor.FileExtensions);
-        Assert.DoesNotContain(".otf", descriptor.FileExtensions);
-        Assert.DoesNotContain(".otc", descriptor.FileExtensions);
-        Assert.Contains("application/vnd.oasis.opendocument.text", descriptor.FileContentTypes);
-        Assert.Contains("application/vnd.sun.xml.writer", descriptor.FileContentTypes);
+        Assert.Contains(".odt", descriptor.SupportedExtensions);
+        Assert.Contains(".ods", descriptor.SupportedExtensions);
+        Assert.Contains(".odp", descriptor.SupportedExtensions);
+        Assert.Contains(".sxw", descriptor.SupportedExtensions);
+        Assert.DoesNotContain(".otf", descriptor.SupportedExtensions);
+        Assert.DoesNotContain(".otc", descriptor.SupportedExtensions);
+        Assert.Contains("application/vnd.oasis.opendocument.text", descriptor.SupportedContentTypes);
+        Assert.Contains("application/vnd.sun.xml.writer", descriptor.SupportedContentTypes);
         Assert.Equal(OpenOfficeSchema.MetadataSchemaId, descriptor.OutputSchemaId);
         Assert.Equal(1, descriptor.OutputSchemaVersion);
     }

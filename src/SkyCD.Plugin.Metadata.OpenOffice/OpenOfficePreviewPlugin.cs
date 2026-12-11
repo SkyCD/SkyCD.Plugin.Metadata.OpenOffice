@@ -46,10 +46,10 @@ public sealed class OpenOfficePreviewPlugin : IMetadataGatherer
     public int OutputSchemaVersion => OpenOfficeSchema.PreviewSchemaVersion;
     public IReadOnlyList<string> OutputPropertyKeys => OpenOfficeSchema.PreviewPropertyKeys;
     public IReadOnlyDictionary<string, string>? OutputUnits => null;
-    public IReadOnlyList<string> FileExtensions => OpenOfficeSchema.Extensions;
-    public IReadOnlyList<string> FileContentTypes => OpenOfficeSchema.ContentTypes;
-    public int FilePriority => 0;
-    public bool IsFileOptIn => false;
+    public IReadOnlyList<string> SupportedExtensions => OpenOfficeSchema.Extensions;
+    public IReadOnlyList<string> SupportedContentTypes => OpenOfficeSchema.ContentTypes;
+    public int GatheringPriority => 0;
+    public bool IsOptIn => false;
 
     public async Task<MetadataGatheringResult> GatherAsync(MetadataTarget target,
         IDictionary<string, object> properties, MetadataGatheringInput input, CancellationToken cancellationToken)
