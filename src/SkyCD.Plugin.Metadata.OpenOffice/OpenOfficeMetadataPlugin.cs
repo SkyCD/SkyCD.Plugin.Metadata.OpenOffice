@@ -87,7 +87,7 @@ public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
         }
         catch (Exception exception)
         {
-            throw new OpenOfficeDecodeException("the document structure could not be parsed", exception);
+            throw new OpenOfficeDocumentParseException(exception);
         }
     }
 
@@ -102,7 +102,7 @@ public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
             // an ordinary package without meta.xml still publishes the container facts below.
             if (encrypted)
             {
-                throw new OpenOfficeAuthenticationRequiredException("the metadata entry is encrypted");
+                throw new OpenOfficeEncryptedMetadataException();
             }
 
             return null;
@@ -116,8 +116,7 @@ public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
         }
         catch (OpenOfficeDecodeException exception) when (encrypted)
         {
-            throw new OpenOfficeAuthenticationRequiredException(
-                "the encrypted metadata entry could not be read", exception);
+            throw new OpenOfficeEncryptedMetadataReadException(exception);
         }
     }
 
