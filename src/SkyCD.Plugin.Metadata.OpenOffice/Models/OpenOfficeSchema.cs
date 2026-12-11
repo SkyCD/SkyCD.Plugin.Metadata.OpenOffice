@@ -1,3 +1,4 @@
+using System;
 using SkyCD.SDK.Capabilities.Properties;
 using System.Collections.Generic;
 using SkyCD.SDK.Capabilities.Media;
@@ -104,45 +105,48 @@ public static class OpenOfficeSchema
 
     public static MediaMetadataSchema Metadata { get; } = new(MetadataSchemaId, MetadataSchemaVersion,
     [
-        new MediaMetadataField(Container),
-        new MediaMetadataField(DocumentType),
-        new MediaMetadataField(FormatVersion),
-        new MediaMetadataField(IsEncrypted),
-        new MediaMetadataField(Title),
-        new MediaMetadataField(Subject),
-        new MediaMetadataField(Description),
-        new MediaMetadataField(Author),
-        new MediaMetadataField(InitialCreator),
-        new MediaMetadataField(Keywords),
-        new MediaMetadataField(Generator),
-        new MediaMetadataField(Language),
-        new MediaMetadataField(Rights),
-        new MediaMetadataField(Publisher),
-        new MediaMetadataField(Contributor),
-        new MediaMetadataField(Identifier),
-        new MediaMetadataField(Source),
-        new MediaMetadataField(Relation),
-        new MediaMetadataField(Coverage),
-        new MediaMetadataField(Type),
-        new MediaMetadataField(Format),
-        new MediaMetadataField(Template),
-        new MediaMetadataField(PrintedBy),
-        new MediaMetadataField(CreatedAt),
-        new MediaMetadataField(ModifiedAt),
-        new MediaMetadataField(PrintedAt),
-        new MediaMetadataField(EditingCycles),
-        new MediaMetadataField(EditingTimeMinutes, "min"),
-        new MediaMetadataField(PageCount),
-        new MediaMetadataField(TableCount),
-        new MediaMetadataField(ImageCount),
-        new MediaMetadataField(ObjectCount),
-        new MediaMetadataField(ParagraphCount),
-        new MediaMetadataField(WordCount),
-        new MediaMetadataField(CharacterCount),
-        new MediaMetadataField(CellCount),
-        new MediaMetadataField(SheetCount)
-    ]);
+        Container,
+        DocumentType,
+        FormatVersion,
+        IsEncrypted,
+        Title,
+        Subject,
+        Description,
+        Author,
+        InitialCreator,
+        Keywords,
+        Generator,
+        Language,
+        Rights,
+        Publisher,
+        Contributor,
+        Identifier,
+        Source,
+        Relation,
+        Coverage,
+        Type,
+        Format,
+        Template,
+        PrintedBy,
+        CreatedAt,
+        ModifiedAt,
+        PrintedAt,
+        EditingCycles,
+        EditingTimeMinutes,
+        PageCount,
+        TableCount,
+        ImageCount,
+        ObjectCount,
+        ParagraphCount,
+        WordCount,
+        CharacterCount,
+        CellCount,
+        SheetCount
+    ], new Dictionary<string, string>(StringComparer.Ordinal)
+    {
+        [EditingTimeMinutes] = "min"
+    });
 
     /// <summary>Preview results carry the embedded thumbnail rather than values, so the schema is identity only.</summary>
-    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [new MediaMetadataField(KnownPropertyKeys.Thumbnail)]);
+    public static MediaMetadataSchema Preview { get; } = new(PreviewSchemaId, PreviewSchemaVersion, [KnownPropertyKeys.Thumbnail]);
 }
