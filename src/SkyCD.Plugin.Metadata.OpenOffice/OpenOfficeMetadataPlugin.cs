@@ -1,3 +1,4 @@
+using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
@@ -35,7 +36,7 @@ public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
 
     private readonly OpenOfficePluginOptions options;
 
-    public OpenOfficeMetadataPlugin(ITranslationRegistry registry, OpenOfficePluginOptions? options = null)
+    public OpenOfficeMetadataPlugin(ITranslationService registry, OpenOfficePluginOptions? options = null)
     {
         this.options = options ?? OpenOfficePluginOptions.Default;
         ArgumentNullException.ThrowIfNull(registry);
