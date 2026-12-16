@@ -81,7 +81,3 @@ How the plugin treats unusual files:
   `dotnet build src/SkyCD.Plugin.Metadata.OpenOffice/SkyCD.Plugin.Metadata.OpenOffice.csproj -c Release`
   and
   `dotnet test tests/SkyCD.Plugin.Metadata.OpenOffice.Tests/SkyCD.Plugin.Metadata.OpenOffice.Tests.csproj -c Release`.
-
-## License
-
-[MIT](LICENSE).
