@@ -1,10 +1,10 @@
-using SkyCD.SDK.Properties;
+using SkyCD.SDK.Database.Catalog.Properties;
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.OpenOffice.Exceptions;
 using Xunit;
 using SkyCD.Plugin.Metadata.OpenOffice.Models;
@@ -390,7 +390,7 @@ public class OpenOfficeMetadataPluginTests
     private static DateTimeOffset? Timestamp(Dictionary<string, object> result, string key) =>
         result.GetValueOrDefault(key) as DateTimeOffset?;
 
-    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGatherer gatherer, string extension,
+    internal static async Task<Dictionary<string, object>> GatherAsync(IMetadataGathererCapability gatherer, string extension,
         string? contentType, ByteArrayMetadataStream source, IProgress<MediaProgress>? progress, CancellationToken token)
     {
         using (source)
