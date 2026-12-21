@@ -1,10 +1,9 @@
-using SkyCD.SDK.Services;
 using SkyCD.SDK.Localization;
 using System;
 using System.Collections.Generic;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+using SkyCD.SDK.Scanning.Metadata.Gathering;
 using SkyCD.Plugin.Metadata.OpenOffice.Exceptions;
 using SkyCD.Plugin.Metadata.OpenOffice.Models;
 using SkyCD.Plugin.Metadata.OpenOffice.Parsing;
@@ -21,7 +20,7 @@ namespace SkyCD.Plugin.Metadata.OpenOffice;
 /// requested, guessed, stored or used. Fields the package does not carry are omitted rather than published
 /// as empty strings, so "unknown" stays distinguishable from "none".
 /// </remarks>
-public sealed class OpenOfficeMetadataPlugin : IMetadataGatherer
+public sealed class OpenOfficeMetadataPlugin : IMetadataGathererCapability
 {
     public string SourceId => OpenOfficeSchema.MetadataSchemaId;
     public string DisplayName => "Open Office Metadata";

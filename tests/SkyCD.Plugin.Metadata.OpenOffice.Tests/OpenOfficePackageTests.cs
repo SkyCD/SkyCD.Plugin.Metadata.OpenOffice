@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
-using SkyCD.SDK.Capabilities.Media;
+
 using SkyCD.Plugin.Metadata.OpenOffice.Models;
 using Xunit;
 using SkyCD.TestSupport;

@@ -5,7 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Xml;
 using System.Xml.Linq;
-using SkyCD.SDK.Capabilities.Media;
+
 using SkyCD.Plugin.Metadata.OpenOffice.Exceptions;
 using SkyCD.Plugin.Metadata.OpenOffice.Models;
 
